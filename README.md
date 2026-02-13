@@ -16,17 +16,16 @@ Proteja a Lua (o servidor) das anomalias técnicas — Bloat, Deadlocks, Checkpo
 3. Execute `OElefanteNaLua.exe`
 4. O jogo abre automaticamente no navegador
 
-### Linux (Debian/Ubuntu)
-```bash
-sudo dpkg -i elefante-na-lua_1.0.0_amd64.deb
-elefante-na-lua
-```
-
-### Linux (Fedora/RHEL)
-```bash
-sudo rpm -i elefante-na-lua-1.0.0.rpm
-elefante-na-lua
-```
+### Linux (Universal)
+1. Baixe o arquivo `OElefanteNaLua-1.0.0-linux-amd64.zip`
+2. Extraia o conteúdo:
+   ```bash
+   unzip OElefanteNaLua-1.0.0-linux-amd64.zip
+   cd OElefanteNaLua-Linux
+   chmod +x OElefanteNaLua
+   ./OElefanteNaLua
+   ```
+   *Nota: O jogo abrirá automaticamente no seu navegador padrão.*
 
 ### Rodar do código-fonte
 Requer [Go](https://go.dev/dl/) instalado:
