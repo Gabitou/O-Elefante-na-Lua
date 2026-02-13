@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="O Elefante na Lua - Jogo educativo de RPG sobre administração de PostgreSQL">
+    <title>O Elefante na Lua — PostgreSQL RPG</title>
+
+    <!-- Google Fonts: Retro terminal feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Press+Start+2P&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- CRT Scanline Overlay -->
+    <div id="crt-overlay"></div>
+
+    <!-- Main Game Container -->
+    <div id="game-container">
+        <!-- Top HUD Bar -->
+        <header id="hud-bar">
+            <div id="hud-player">
+                <span id="hud-player-name" class="hud-label">🐘 ELEFANTE</span>
+                <div class="hud-bar-wrapper">
+                    <div id="hp-bar" class="stat-bar">
+                        <div id="hp-bar-fill" class="stat-bar-fill hp-fill"></div>
+                        <span id="hp-text" class="stat-bar-text">100 / 100</span>
+                    </div>
+                </div>
+                <div class="hud-bar-wrapper">
+                    <div id="xp-bar" class="stat-bar">
+                        <div id="xp-bar-fill" class="stat-bar-fill xp-fill"></div>
+                        <span id="xp-text" class="stat-bar-text">XP: 0 / 500</span>
+                    </div>
+                </div>
+                <span id="hud-level" class="hud-label">Nv. 1</span>
+            </div>
+            <div id="hud-status">
+                <span id="hud-status-text" class="hud-label status-normal">● ONLINE</span>
+            </div>
+            <div id="hud-enemy">
+                <span id="hud-enemy-name" class="hud-label">❓ ???</span>
+                <div class="hud-bar-wrapper">
+                    <div id="enemy-hp-bar" class="stat-bar">
+                        <div id="enemy-hp-bar-fill" class="stat-bar-fill enemy-hp-fill"></div>
+                        <span id="enemy-hp-text" class="stat-bar-text">--- / ---</span>
+                    </div>
+                </div>
+                <span id="hud-enemy-phase" class="hud-label"></span>
+            </div>
+        </header>
+
+        <!-- Game Canvas Area -->
+        <main id="game-area">
+            <canvas id="game-canvas" width="960" height="540"></canvas>
+
+            <!-- UI Overlay (for menus, dialogs, questions) -->
+            <div id="ui-overlay" class="hidden">
+                <!-- Main Menu -->
+                <div id="main-menu" class="ui-panel hidden">
+                    <h1 class="game-title">O Elefante<br><span class="title-accent">na Lua</span></h1>
+                    <p class="game-subtitle">PostgreSQL RPG</p>
+                    <nav class="menu-buttons">
+                        <button id="btn-new-game" class="menu-btn">▶ NOVO JOGO</button>
+                        <button id="btn-continue" class="menu-btn" disabled>▶ CONTINUAR</button>
+                        <button id="btn-settings" class="menu-btn">⚙ CONFIGURAÇÕES</button>
+                        <button id="btn-about" class="menu-btn">ℹ SOBRE</button>
+                    </nav>
+                </div>
+
+                <!-- Battle Question Dialog -->
+                <div id="question-dialog" class="ui-panel psql-window hidden">
+                    <div class="psql-titlebar">
+                        <span class="psql-title">psql (15.4) — DIAGNÓSTICO</span>
+                        <span class="psql-status" id="turn-counter">Turno 1</span>
+                    </div>
+                    <div class="psql-body">
+                        <p id="question-text" class="question-text">Pergunta carregando...</p>
+                        <div id="answer-buttons" class="answer-grid">
+                            <button class="answer-btn" id="answer-0">A) ---</button>
+                            <button class="answer-btn" id="answer-1">B) ---</button>
+                            <button class="answer-btn" id="answer-2">C) ---</button>
+                            <button class="answer-btn" id="answer-3">D) ---</button>
+                        </div>
+                    </div>
+                    <div class="psql-footer">
+                        <span id="question-hint" class="hint-text"></span>
+                    </div>
+                </div>
+
+                <!-- Feedback Popup -->
+                <div id="feedback-popup" class="ui-panel feedback-panel hidden">
+                    <div id="feedback-icon" class="feedback-icon">✓</div>
+                    <p id="feedback-text" class="feedback-text">Correto!</p>
+                    <p id="feedback-detail" class="feedback-detail"></p>
+                    <button id="feedback-continue" class="menu-btn">CONTINUAR →</button>
+                </div>
+
+                <!-- Inventory Panel -->
+                <div id="inventory-panel" class="ui-panel hidden">
+                    <h2 class="panel-title">📦 INVENTÁRIO</h2>
+                    <div id="equipment-slots" class="equipment-grid">
+                        <div class="equip-slot" id="slot-attack">
+                            <span class="slot-label">⚔️ ATAQUE</span>
+                            <div class="slot-item" id="slot-attack-item">vazio</div>
+                        </div>
+                        <div class="equip-slot" id="slot-defense">
+                            <span class="slot-label">🛡️ DEFESA</span>
+                            <div class="slot-item" id="slot-defense-item">vazio</div>
+                        </div>
+                        <div class="equip-slot" id="slot-support">
+                            <span class="slot-label">💊 SUPORTE</span>
+                            <div class="slot-item" id="slot-support-item">vazio</div>
+                        </div>
+                    </div>
+                    <div id="item-list" class="item-list"></div>
+                    <button id="btn-close-inventory" class="menu-btn">FECHAR</button>
+                </div>
+
+                <!-- Settings Panel -->
+                <div id="settings-panel" class="ui-panel hidden">
+                    <h2 class="panel-title">⚙ CONFIGURAÇÕES</h2>
+                    <div class="setting-row">
+                        <label class="setting-label">Idioma / Language:</label>
+                        <select id="lang-select" class="setting-select">
+                            <option value="pt_BR">Português (BR)</option>
+                            <option value="en_US">English</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-label">Efeito CRT:</label>
+                        <input type="checkbox" id="crt-toggle" class="setting-checkbox" checked>
+                    </div>
+                    <button id="btn-close-settings" class="menu-btn">FECHAR</button>
+                </div>
+
+                <!-- About Panel -->
+                <div id="about-panel" class="ui-panel hidden">
+                    <h2 class="panel-title">ℹ SOBRE</h2>
+                    <p class="about-text">
+                        <strong>O Elefante na Lua</strong> é um jogo educativo de RPG de turnos
+                        que ensina administração de PostgreSQL através de combate verbal.
+                    </p>
+                    <p class="about-text">
+                        Proteja a Lua (o servidor) das anomalias técnicas usando
+                        seu conhecimento de DBA!
+                    </p>
+                    <p class="about-text"><strong>Desenvolvido por Gabo</strong></p>
+                    <p class="about-text version-text">v1.0.0 — Feito com Lua</p>
+                    <button id="btn-close-about" class="menu-btn">FECHAR</button>
+                </div>
+
+                <!-- Villain Select -->
+                <div id="villain-select" class="ui-panel hidden">
+                    <h2 class="panel-title">⚔️ SELECIONE A ANOMALIA</h2>
+                    <div id="villain-list" class="villain-grid"></div>
+                    <button id="btn-back-menu" class="menu-btn">← VOLTAR</button>
+                </div>
+
+                <!-- Victory / Defeat Screen -->
+                <div id="result-screen" class="ui-panel hidden">
+                    <h2 id="result-title" class="result-title">VITÓRIA!</h2>
+                    <p id="result-text" class="result-text"></p>
+                    <div id="result-loot" class="result-loot hidden">
+                        <h3>Item Obtido:</h3>
+                        <div id="loot-item" class="loot-item"></div>
+                    </div>
+                    <button id="btn-result-continue" class="menu-btn">CONTINUAR →</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Action Bar -->
+        <footer id="action-bar" class="hidden">
+            <button id="btn-attack" class="action-btn attack-btn">⚔️ ATACAR</button>
+            <button id="btn-defend" class="action-btn defend-btn">🛡️ DEFENDER</button>
+            <button id="btn-item" class="action-btn item-btn">💊 ITEM</button>
+            <button id="btn-analyze" class="action-btn analyze-btn">🔍 ANALYZE</button>
+        </footer>
+    </div>
+
+    <!-- Damage/Heal floating text container -->
+    <div id="floating-text-container"></div>
+
+    <!-- Fengari: Lua VM in JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js"></script>
+
+    <!-- Lua Entry Point -->
+    <script type="application/lua" src="/src/main.lua"></script>
+</body>
+
+</html>

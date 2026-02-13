@@ -1,0 +1,26 @@
+# Build artifacts
+dist/
+*.exe
+
+# Development files (AI interaction traces)
+CLAUDE.md
+0_vision.md
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Agent / AI tools
+.gemini/
+.agent/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Go build cache
+server/*.exe
